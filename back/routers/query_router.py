@@ -1,3 +1,4 @@
+import os
 import time
 from fastapi import APIRouter, HTTPException
 from typing import List
@@ -12,13 +13,16 @@ from models.schemas import (
 from services.database_service import DatabaseService
 
 router = APIRouter()
+
+# CSV 경로는 서버 설정(.env의 CSV_PATH)으로만 정한다. 클라이언트가 보낸 csv_path는 사용하지 않는다.
+CSV_PATH = os.getenv("CSV_PATH") or "data/소상공인시장진흥공단_상가(상권)정보_서울_202510.csv"
 db_service = DatabaseService()
 
 # CSV 컬럼 목록 가져오기
 @router.get("/csv/columns")
 async def get_csv_columns():
     try:
-        columns = db_service.get_csv_columns("data/소상공인시장진흥공단_상가(상권)정보_서울_202510.csv")
+        columns = db_service.get_csv_columns(CSV_PATH)
         return {
             "success": True,
             "columns": columns
@@ -31,7 +35,7 @@ async def get_csv_columns():
 async def create_full_table(request: FullTableCreateRequest):
     try:
         result = db_service.create_full_table(
-            csv_path=request.csv_path,
+            csv_path=CSV_PATH,
             table_name=request.table_name
         )
         return {
@@ -48,7 +52,7 @@ async def create_full_table(request: FullTableCreateRequest):
 async def create_table_with_columns(request: TableCreateRequest):
     try:
         result = db_service.create_table_with_columns(
-            csv_path=request.csv_path or "data/소상공인시장진흥공단_상가(상권)정보_서울_202510.csv",
+            csv_path=CSV_PATH,
             columns=request.columns,
             table_name=request.table_name  # None이면 자동 생성
         )

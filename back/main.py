@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import query_router
@@ -7,7 +8,7 @@ app = FastAPI()  # ← FastAPI 앱 생성 (식당 오픈)
 # CORS 설정 (Vue와 통신 가능하게)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://3.39.42.231:8080"],  # Vue 허용
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],  # .env의 CORS_ORIGINS(쉼표 구분)
     allow_methods=["*"],
     allow_credentials=True,  # ← 추가
     allow_headers=["*"],     # ← 추가

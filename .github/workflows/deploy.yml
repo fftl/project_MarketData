@@ -1,8 +1,8 @@
 name: Deploy to Ubuntu Server
 
 on:
-  push:
-    branches: [ main ]
+  # 서버 이전(Lightsail → OCI) 중에는 수동 실행만 허용. 서버 Secrets 갱신 후 push 트리거로 되돌린다
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -10,7 +10,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Deploy to server
       uses: appleboy/ssh-action@master
@@ -19,10 +19,10 @@ jobs:
         username: ${{ secrets.SERVER_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          cd /home/ubuntu/market_data
+          cd ~/market_data
           git pull origin main
-          docker-compose down
+          docker compose down
           docker builder prune -f  # 빌더 캐시 정리
-          docker-compose build --no-cache  # 캐시 없이 빌드
-          docker-compose up -d
+          docker compose build --no-cache  # 캐시 없이 빌드
+          docker compose up -d
           docker image prune -f

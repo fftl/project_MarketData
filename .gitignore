@@ -1,0 +1,7 @@
+# 비밀값 (루트 .env: docker compose가 읽는 파일)
+.env
+.env.*
+!.env.example
+
+# 원본 데이터 (공공데이터포털에서 받아 back/data/에 둔다)
+back/data/*.csv
