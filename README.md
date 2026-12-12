@@ -1,6 +1,6 @@
 # MarketData 2.0 — 서울 상가 데이터 DB 운영 프로젝트
 
-> **상태: 진행 중 (0단계 완료)** · 이 문서는 단계가 끝날 때마다 갱신합니다.
+> **상태: 진행 중 (1단계)** · 이 문서는 단계가 끝날 때마다 갱신합니다.
 > 이전 버전(웹 서비스: Vue + FastAPI + MySQL)은 [`v1-web`](https://github.com/fftl/project_MarketData/tree/v1-web) 태그에 보존되어 있습니다.
 
 ## 한 줄 소개
@@ -43,7 +43,7 @@ v1은 "인덱스 유무에 따른 실행계획·실행시간 비교" 웹 서비�
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | 0. 정리 | v1 웹 코드 태그 보존 후 제거, 새 폴더 구조, README 초안 | ✅ 완료 |
-| 1. DB 구축 | PostgreSQL 기동, 역할 3종(관리자·적재·읽기 전용) 권한 설계, 주요 설정값 기록 | ⏳ 예정 |
+| 1. DB 구축 | PostgreSQL 18 기동, 역할 3종(관리자·적재·읽기 전용) 권한 설계, 주요 설정값 기록 → [`docs/db-setup.md`](docs/db-setup.md) | 🔧 진행 중 |
 | 2. 프로파일링·모델링 | 누락·중복·코드값 점검, ERD, DDL | ⏳ 예정 |
 | 3. 적재 | Parquet 보관 → 스테이징 → 운영 스키마, INSERT vs COPY 속도 비교 | ⏳ 예정 |
 | 4. 인덱스·튜닝 실험 | 쿼리 시나리오별 인덱스 비교, `EXPLAIN (ANALYZE, BUFFERS)` | ⏳ 예정 |
@@ -61,8 +61,10 @@ v1은 "인덱스 유무에 따른 실행계획·실행시간 비교" 웹 서비�
 ## 레포 구조
 
 ```
+├── docker-compose.yml # PostgreSQL 18 (6단계에서 모니터링 추가)
+├── .env.example       # 비밀번호 등 설정 예시 (.env는 커밋하지 않음)
 ├── db/
-│   ├── init/          # 역할·권한 생성 (1단계)
+│   ├── init/          # 역할·스키마·권한 생성 (1단계)
 │   └── ddl/           # 테이블·인덱스 DDL (2단계)
 ├── pipelines/         # 적재·갱신 스크립트, Airflow DAG (3·7단계)
 ├── ops/
@@ -70,7 +72,16 @@ v1은 "인덱스 유무에 따른 실행계획·실행시간 비교" 웹 서비�
 │   └── monitoring/    # exporter·대시보드 설정 (6단계)
 ├── experiments/       # 튜닝 실험 SQL과 측정 스크립트 (4단계)
 └── docs/
-    └── decisions.md   # 주요 결정과 이유
+    ├── decisions.md   # 주요 결정과 이유
+    └── db-setup.md    # DB 구축: 자원 확인, 설정값 근거, 권한 설계와 검증 (1단계)
+```
+
+## 실행 방법
+
+```bash
+cp .env.example .env   # 비밀번호 채우기 (openssl rand -hex 16)
+docker compose up -d
+docker compose ps      # marketdata-pg 가 (healthy) 인지 확인
 ```
 
 ## 원칙
