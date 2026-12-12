@@ -68,6 +68,7 @@ v1은 "인덱스 유무에 따른 실행계획·실행시간 비교" 웹 서비�
 │   └── ddl/           # 테이블·인덱스 DDL (2단계)
 ├── pipelines/         # 적재·갱신 스크립트, Airflow DAG (3·7단계)
 ├── ops/
+│   ├── verify-roles.sh # 역할·권한 점검 스크립트 (1단계)
 │   ├── backup/        # 백업·복구 스크립트 (5단계)
 │   └── monitoring/    # exporter·대시보드 설정 (6단계)
 ├── experiments/       # 튜닝 실험 SQL과 측정 스크립트 (4단계)
@@ -82,6 +83,7 @@ v1은 "인덱스 유무에 따른 실행계획·실행시간 비교" 웹 서비�
 cp .env.example .env   # 비밀번호 채우기 (openssl rand -hex 16)
 docker compose up -d
 docker compose ps      # marketdata-pg 가 (healthy) 인지 확인
+bash ops/verify-roles.sh   # 권한 점검: PASS 10 / FAIL 0 이면 정상
 ```
 
 ## 원칙
