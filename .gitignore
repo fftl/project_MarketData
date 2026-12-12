@@ -1,7 +1,14 @@
-# 비밀값 (루트 .env: docker compose가 읽는 파일)
+# 비밀값 (docker compose가 읽는 .env)
 .env
 .env.*
 !.env.example
 
-# 원본 데이터 (공공데이터포털에서 받아 back/data/에 둔다)
-back/data/*.csv
+# 원본·가공 데이터 (공공데이터포털에서 받아 로컬·서버에만 둔다)
+data/
+*.csv
+*.parquet
+
+# 작업용 파일
+*.patch
+__pycache__/
+.venv/
